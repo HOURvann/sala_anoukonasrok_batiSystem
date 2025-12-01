@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>បញ្ជីព្រះសង្ឃ - វត្តពោធិ៍រង្សី</title>
+    <link href="https://fonts.googleapis.com/css2?family=Siemreap&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Siemreap', sans-serif; background-color: #f3f4f6; font-size: 15px; }
+        .font-moul { font-family: 'Moul', serif; }
+        
+        table { border-collapse: collapse; width: 100%; background: white; }
+        th, td { 
+            border: 1px solid #d1d5db; 
+            padding: 6px 8px; 
+            text-align: center; 
+            vertical-align: middle;
+        }
+        th { 
+            font-weight: bold; 
+            background-color: #f3f4f6; 
+            color: #374151;
+            white-space: nowrap; 
+        }
+        .search-input {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px 15px 8px 40px;
+            width: 100%;
+            outline: none;
+        }
+        .modal { transition: opacity 0.25s ease; }
+        body.modal-active { overflow-x: hidden; overflow-y: visible !important; }
+        
+        /* Profile Card Pattern */
+        .card-pattern {
+            background-image: radial-gradient(#fb923c 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header Section -->
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+            <a href="admin_dashboard.html" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:text-orange-600 hover:bg-orange-50 transition border border-gray-200">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="font-moul text-lg md:text-xl text-orange-700">វត្តពោធិ៍រង្សី</h1>
+                <p class="text-xs text-gray-500">ស្រុកកោះធំ • បញ្ជីស្ថិតិព្រះសង្ឃសរុប</p>
+            </div>
+        </div>
+        <div class="bg-orange-100 text-orange-800 px-4 py-1.5 rounded-lg font-bold border border-orange-200 text-sm">
+            សរុប៖ <span id="totalCount">0</span> អង្គ
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row gap-3 justify-between items-center">
+        <div class="relative w-full md:w-1/2">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
+            <input type="text" id="searchInput" onkeyup="filterTable()" class="search-input focus:border-orange-400 transition" placeholder="ស្វែងរកឈ្មោះ, ឆាយា...">
+        </div>
+        <button onclick="openModal('add')" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-md shadow-sm transition flex items-center gap-2 whitespace-nowrap text-sm">
+            <i class="fa-solid fa-user-plus"></i> បញ្ចូលសង្ឃថ្មី
+        </button>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-white shadow-md rounded-lg overflow-hidden overflow-x-auto border border-gray-300">
+        <table class="w-full text-sm">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="w-20">ID</th>
+                    <th colspan="2">ឈ្មោះ និង នាមត្រកូល</th>
+                    <th rowspan="2" class="w-24">ថ្ងៃកំណើត</th>
+                    <th rowspan="2" class="w-24">ថ្ងៃបួស</th>
+                    <th rowspan="2" class="w-16">វស្សា</th>
+                    <th rowspan="2" class="w-20">រូបថត</th>
+                    <th rowspan="2" class="w-12">លម្អិត</th> <!-- បន្ថែមជួរឈរ "លម្អិត" -->
+                    <th rowspan="2" class="w-12">កែ</th>
+                    <th rowspan="2" class="w-12">លុប</th>
+                </tr>
+                <tr>
+                    <th class="w-24">នាមត្រកូល</th>
+                    <th class="w-32">នាមខ្លួន</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody" class="text-gray-700">
+                <!-- Data will be rendered here by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. VIEW DETAIL CARD MODAL -->
+    <div id="viewModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-black opacity-60" onclick="closeModal('view')"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-2xl mx-auto rounded-2xl shadow-2xl z-50 overflow-hidden transform transition-all scale-95" id="viewModalContent">
+            
+            <div class="bg-gradient-to-r from-orange-600 to-orange-500 px-6 py-4 flex justify-between items-center text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+                <h3 class="font-bold text-lg font-moul z-10"><i class="fa-solid fa-id-card mr-2"></i> ប្រវត្តិរូបសង្ឃ</h3>
+                <button onclick="closeModal('view')" class="hover:bg-white/20 p-2 rounded-full transition z-10"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="p-6 md:p-8 bg-orange-50 card-pattern">
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-orange-100 flex flex-col md:flex-row">
+                    <div class="md:w-5/12 bg-gray-100 relative group">
+                        <img id="viewPhoto" src="" class="w-full h-full object-cover min-h-[250px]">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-2 text-center text-xs opacity-0 group-hover:opacity-100 transition">
+                            ចុចដើម្បីទាញយករូបភាព
+                        </div>
+                    </div>
+                    <div class="md:w-7/12 p-6 flex flex-col justify-center space-y-4">
+                        <div class="border-b border-orange-100 pb-4">
+                            <span class="inline-block bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded border border-orange-200 mb-3 shadow-sm" id="viewId">ID: B00000</span>
+                            <h2 class="text-3xl font-bold text-gray-800 font-moul leading-tight" id="viewFullname">...</h2>
+                            <p class="text-orange-600 text-sm mt-2 font-bold" id="viewChaya">...</p>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex"><span class="w-32 text-gray-500 font-bold"><i class="fa-regular fa-calendar mr-2"></i>ថ្ងៃកំណើត</span><span class="text-gray-800 font-bold" id="viewDob">...</span></div>
+                            <div class="flex"><span class="w-32 text-gray-500 font-bold"><i class="fa-solid fa-dharmachakra mr-2"></i>ថ្ងៃបួស</span><span class="text-gray-800 font-bold" id="viewOrdination">...</span></div>
+                            <div class="flex"><span class="w-32 text-gray-500 font-bold"><i class="fa-solid fa-layer-group mr-2"></i>វស្សា</span><span class="text-gray-800 font-bold"><span id="viewVassa">...</span> វស្សា</span></div>
+                            <div class="flex"><span class="w-32 text-gray-500 font-bold"><i class="fa-solid fa-place-of-worship mr-2"></i>វត្ត</span><span class="text-gray-800 font-bold">ពោធិ៍រង្សី</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 shadow-sm flex items-center"><i class="fa-solid fa-print mr-2"></i> បោះពុម្ព</button>
+                    <button onclick="prepareEditFromView()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 shadow-sm flex items-center"><i class="fa-solid fa-pen-to-square mr-2"></i> កែប្រែព័ត៌មាន</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. DELETE CONFIRMATION MODAL -->
+    <div id="deleteModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-black opacity-40"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-sm mx-auto rounded-xl shadow-2xl z-50 overflow-hidden transform transition-all scale-95" id="deleteModalContent">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500"><i class="fa-solid fa-triangle-exclamation text-3xl"></i></div>
+                <h3 class="text-lg font-bold text-gray-800 mb-2 font-moul">បញ្ជាក់ការលុប</h3>
+                <p class="text-gray-600 text-sm mb-6">តើលោកអ្នកពិតជាចង់លុបឈ្មោះព្រះសង្ឃអង្គនេះមែនទេ?<br>ទិន្នន័យមិនអាចត្រឡប់មកវិញបានទេ។</p>
+                <div class="flex gap-3 justify-center">
+                    <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-bold transition">បោះបង់</button>
+                    <button onclick="performDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition">លុបចោល</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ADD/EDIT MODAL -->
+    <div id="editModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-black opacity-50" onclick="closeModal('edit')"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-lg mx-auto rounded-xl shadow-2xl z-50 overflow-y-auto max-h-[90vh] transform transition-all scale-95" id="editModalContent">
+            <div class="bg-orange-600 px-6 py-4 flex justify-between items-center text-white">
+                <h3 class="font-bold text-lg font-moul" id="modalTitle">បញ្ចូលសង្ឃថ្មី</h3>
+                <button onclick="closeModal('edit')" class="hover:text-orange-200"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            </div>
+            <div class="p-6">
+                <form id="monkForm" onsubmit="event.preventDefault(); saveData();" class="space-y-4">
+                    <input type="hidden" id="editId">
+                    <div class="flex flex-col items-center mb-6">
+                        <div class="relative w-24 h-24 bg-gray-100 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden hover:border-orange-500 transition group cursor-pointer">
+                            <img id="previewImage" class="absolute inset-0 w-full h-full object-cover hidden">
+                            <div class="text-center text-gray-400 group-hover:text-orange-500" id="uploadPlaceholder">
+                                <i class="fa-solid fa-camera text-2xl"></i>
+                                <p class="text-[10px] mt-1">Upload</p>
+                            </div>
+                            <input type="file" id="inputPhoto" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="previewFile(this)">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">ចុចដើម្បីជ្រើសរើសរូបភាព</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1">នាមត្រកូល</label><input type="text" id="inputSurname" class="search-input bg-gray-50" placeholder="ឧ. វ៉ន" required></div>
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1">នាមខ្លួន</label><input type="text" id="inputName" class="search-input bg-gray-50" placeholder="ឧ. វណ្ណា" required></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1">ថ្ងៃកំណើត</label><input type="date" id="inputDob" class="search-input bg-gray-50" required></div>
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1">ថ្ងៃបួស</label><input type="date" id="inputOrdination" class="search-input bg-gray-50" required></div>
+                    </div>
+                    <div><label class="block text-sm font-bold text-gray-700 mb-1">ចំនួនវស្សា</label><input type="number" id="inputVassa" class="search-input bg-gray-50" placeholder="0"></div>
+                    <div class="pt-4 flex justify-end gap-3 border-t border-gray-100 mt-4">
+                        <button type="button" onclick="closeModal('edit')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-300">បោះបង់</button>
+                        <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-bold hover:bg-orange-700">រក្សាទុក</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Mock Data
+        const defaultMonks = [
+            { id: "B003997", surname: "វ៉ន", name: "វណ្ណា", dob: "2002-12-12", ordination: "2017-07-10", vassa: 9, photo: "https://ui-avatars.com/api/?name=Vorn+Vanna&background=ea580c&color=fff" },
+            { id: "B003998", surname: "សៅ", name: "សុខា", dob: "1998-03-05", ordination: "2015-05-15", vassa: 11, photo: "https://ui-avatars.com/api/?name=Sao+Sokha&background=eab308&color=fff" }
+        ];
+
+        // LOAD DATA FROM LOCAL STORAGE
+        let monks = JSON.parse(localStorage.getItem('monksData')) || defaultMonks;
+        
+        let deleteId = null;
+        let currentViewId = null;
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const totalCount = document.getElementById('totalCount');
+            tbody.innerHTML = '';
+            
+            const formatDate = (dateStr) => {
+                const [y, m, d] = dateStr.split('-');
+                return `${d}/${m}/${y}`;
+            };
+
+            monks.forEach((monk) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-orange-50 transition border-b border-gray-200';
+                tr.innerHTML = `
+                    <td class="font-bold font-mono text-xs">${monk.id}</td>
+                    <td>${monk.surname}</td>
+                    <td>${monk.name}</td>
+                    <td>${formatDate(monk.dob)}</td>
+                    <td>${formatDate(monk.ordination)}</td>
+                    <td>${monk.vassa}</td>
+                    <td class="p-1">
+                        <img src="${monk.photo}" onclick="openViewModal('${monk.id}')" class="w-10 h-10 rounded-full object-cover mx-auto border border-gray-200 shadow-sm cursor-pointer hover:scale-110 hover:border-orange-400 transition" title="ចុចមើលរូបធំ">
+                    </td>
+                    <td>
+                        <button onclick="openViewModal('${monk.id}')" class="text-green-600 hover:text-green-800 bg-green-50 p-1.5 rounded" title="មើលលម្អិត"><i class="fa-solid fa-eye text-lg"></i></button>
+                    </td>
+                    <td>
+                        <button onclick="prepareEdit('${monk.id}')" class="text-blue-600 hover:text-blue-800 bg-blue-50 p-1.5 rounded"><i class="fa-solid fa-pen-to-square text-lg"></i></button>
+                    </td>
+                    <td>
+                        <button onclick="confirmDelete('${monk.id}')" class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded"><i class="fa-solid fa-trash-can text-lg"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            totalCount.innerText = monks.length;
+        }
+
+        // SAVE TO LOCAL STORAGE
+        function syncStorage() {
+            localStorage.setItem('monksData', JSON.stringify(monks));
+        }
+
+        // VIEW MODAL
+        function openViewModal(id) {
+            const monk = monks.find(m => m.id === id);
+            if (!monk) return;
+            currentViewId = id;
+            document.getElementById('viewPhoto').src = monk.photo;
+            document.getElementById('viewId').innerText = "ID: " + monk.id;
+            document.getElementById('viewFullname').innerText = monk.surname + " " + monk.name;
+            document.getElementById('viewChaya').innerText = "លេខឆាយា / សង្ឃដីកា: " + monk.id;
+            document.getElementById('viewDob').innerText = formatDateDisplay(monk.dob);
+            document.getElementById('viewOrdination').innerText = formatDateDisplay(monk.ordination);
+            document.getElementById('viewVassa').innerText = monk.vassa;
+            openModal('view');
+        }
+
+        function prepareEditFromView() {
+            closeModal('view');
+            setTimeout(() => { prepareEdit(currentViewId); }, 300);
+        }
+
+        function formatDateDisplay(dateStr) {
+            if(!dateStr) return "...";
+            const [y, m, d] = dateStr.split('-');
+            return `${d} មករា ${y}`;
+        }
+
+        // CRUD
+        function saveData() {
+            const id = document.getElementById('editId').value;
+            const surname = document.getElementById('inputSurname').value;
+            const name = document.getElementById('inputName').value;
+            const dob = document.getElementById('inputDob').value;
+            const ordination = document.getElementById('inputOrdination').value;
+            const vassa = document.getElementById('inputVassa').value;
+            const photoSrc = document.getElementById('previewImage').src;
+            const photo = (document.getElementById('previewImage').classList.contains('hidden')) 
+                          ? "https://ui-avatars.com/api/?name=" + surname + "+" + name + "&background=gray&color=fff" 
+                          : photoSrc;
+
+            if (id) {
+                const index = monks.findIndex(m => m.id === id);
+                if (index !== -1) monks[index] = { ...monks[index], surname, name, dob, ordination, vassa, photo };
+            } else {
+                const newId = "B" + String(Math.floor(100000 + Math.random() * 900000));
+                monks.push({ id: newId, surname, name, dob, ordination, vassa, photo });
+            }
+            
+            syncStorage(); // Save to LocalStorage
+            renderTable();
+            closeModal('edit');
+        }
+
+        function performDelete() {
+            if (deleteId) { 
+                monks = monks.filter(m => m.id !== deleteId); 
+                syncStorage(); // Save to LocalStorage
+                renderTable(); 
+                closeDeleteModal(); 
+            }
+        }
+
+        // --- Other Utils ---
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        function openModal(type) {
+            let modalId, contentId, title;
+            if (type === 'add' || type === 'edit') {
+                modalId = 'editModal'; contentId = 'editModalContent'; 
+                title = document.getElementById('modalTitle');
+                if(type === 'add') {
+                    title.innerText = "បញ្ចូលសង្ឃថ្មី";
+                    document.getElementById('monkForm').reset();
+                    document.getElementById('editId').value = "";
+                    document.getElementById('previewImage').classList.add('hidden');
+                    document.getElementById('uploadPlaceholder').classList.remove('hidden');
+                } else {
+                    title.innerText = "កែប្រែព័ត៌មាន";
+                }
+            } else if (type === 'delete') {
+                modalId = 'deleteModal'; contentId = 'deleteModalContent';
+            } else if (type === 'view') {
+                modalId = 'viewModal'; contentId = 'viewModalContent';
+            }
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.classList.add('modal-active');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal(type) {
+            let modalId = type === 'view' ? 'viewModal' : (type === 'delete' ? 'deleteModal' : 'editModal');
+            let contentId = type === 'view' ? 'viewModalContent' : (type === 'delete' ? 'deleteModalContent' : 'editModalContent');
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.classList.remove('modal-active');
+            content.classList.add('scale-95');
+            content.classList.remove('scale-100');
+        }
+
+        function confirmDelete(id) { deleteId = id; openModal('delete'); }
+        function closeDeleteModal() { closeModal('delete'); }
+        function prepareEdit(id) {
+            const monk = monks.find(m => m.id === id);
+            if (!monk) return;
+            document.getElementById('editId').value = monk.id;
+            document.getElementById('inputSurname').value = monk.surname;
+            document.getElementById('inputName').value = monk.name;
+            document.getElementById('inputDob').value = monk.dob;
+            document.getElementById('inputOrdination').value = monk.ordination;
+            document.getElementById('inputVassa').value = monk.vassa;
+            if (monk.photo) {
+                document.getElementById('previewImage').src = monk.photo;
+                document.getElementById('previewImage').classList.remove('hidden');
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+            }
+            openModal('edit');
+        }
+
+        function previewFile(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('previewImage').classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Initialize Table
+        renderTable();
+    </script>
+
+</body>
+</html>

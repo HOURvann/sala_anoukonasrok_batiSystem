@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងរដ្ឋបាលសង្ឃឌីជីថល</title>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Battambang', sans-serif; background-color: #f8fafc; }
+        .font-moul { font-family: 'Moul', serif; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        
+        /* Modal Animation */
+        .modal { transition: opacity 0.25s ease; }
+        body.modal-active { overflow-x: hidden; overflow-y: visible !important; }
+    </style>
+</head>
+<!-- 
+របៀបប្រើប្រាស់ក្នុង Demo នេះ៖
+សាលាអនុគណ: User: admin, Pass: 123
+
+រដ្ឋបាលវត្ត: User: wat, Pass: 123
+ -->
+<body class="bg-gray-50 h-screen flex flex-col items-center justify-center relative overflow-hidden">
+    
+    <!-- Background Decor -->
+    <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-orange-600 to-orange-400 rounded-b-[3rem] z-0 shadow-lg"></div>
+    <div class="absolute top-10 left-10 opacity-10 text-white"><i class="fa-solid fa-dharmachakra text-9xl animate-spin-slow" style="animation-duration: 20s;"></i></div>
+
+    <!-- Main Content -->
+    <div class="z-10 w-full max-w-4xl px-4 text-center">
+        
+        <!-- Header -->
+        <div class="mb-12">
+            <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl border-4 border-orange-200">
+                <i class="fa-solid fa-dharmachakra text-5xl text-orange-600"></i>
+            </div>
+            <h1 class="font-moul text-3xl md:text-4xl text-white mb-2 drop-shadow-md">ប្រព័ន្ធរដ្ឋបាលសង្ឃឌីជីថល</h1>
+            <p class="text-orange-100 text-lg">Digital Sangha Administration System</p>
+        </div>
+
+        <!-- Login Options -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+            
+            <!-- Option 1: District Admin -->
+            <button onclick="openLoginModal('admin')" class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 card-hover transition duration-300 group cursor-pointer relative overflow-hidden w-full text-left">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-orange-100 rounded-bl-full -mr-4 -mt-4 transition group-hover:bg-orange-200"></div>
+                <div class="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-600 mb-6 mx-auto group-hover:scale-110 transition">
+                    <i class="fa-solid fa-building-columns text-3xl"></i>
+                </div>
+                <h3 class="font-moul text-xl text-center text-gray-800 mb-2 group-hover:text-orange-600 transition">សាលាអនុគណស្រុក</h3>
+                <p class="text-gray-500 text-sm text-center mb-6">សម្រាប់ព្រះគ្រូអនុគណ និងលេខាធិការ<br>គ្រប់គ្រងទិន្នន័យទូទាំងស្រុក</p>
+                <div class="block w-full text-center px-6 py-2 bg-orange-600 text-white rounded-full text-sm font-bold group-hover:bg-orange-700 transition">
+                    ចុចដើម្បីចូល (Login)
+                </div>
+            </button>
+
+            <!-- Option 2: Pagoda Admin -->
+            <button onclick="openLoginModal('pagoda')" class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 card-hover transition duration-300 group cursor-pointer relative overflow-hidden w-full text-left">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-green-100 rounded-bl-full -mr-4 -mt-4 transition group-hover:bg-green-200"></div>
+                <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-green-600 mb-6 mx-auto group-hover:scale-110 transition">
+                    <i class="fa-solid fa-gopuram text-3xl"></i>
+                </div>
+                <h3 class="font-moul text-xl text-center text-gray-800 mb-2 group-hover:text-green-600 transition">រដ្ឋបាលតាមវត្ត</h3>
+                <div class="absolute top-4 left-4 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-full animate-pulse">Mobile App</div>
+                <p class="text-gray-500 text-sm text-center mb-6">សម្រាប់ព្រះចៅអធិការ<br>ចុះឈ្មោះសង្ឃ និងស្នើសុំលិខិត</p>
+                <div class="block w-full text-center px-6 py-2 bg-green-600 text-white rounded-full text-sm font-bold group-hover:bg-green-700 transition">
+                    ចុចដើម្បីចូល (Login)
+                </div>
+            </button>
+
+        </div>
+
+        <div class="mt-12 text-gray-400 text-sm font-battambang">
+            &copy; ២០២៥ រក្សាសិទ្ធិគ្រប់យ៉ាងដោយ ក្រុមការងារពុទ្ធសាសនានិងសង្គម
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL (Hidden by default) -->
+    <div id="loginModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-black opacity-50" onclick="closeLoginModal()"></div>
+        
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-3xl shadow-2xl z-50 overflow-y-auto transform transition-all scale-95" id="modalContent">
+            
+            <div class="py-8 px-8 text-left">
+                <!-- Title -->
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold font-moul text-orange-600" id="modalTitle">ចូលប្រព័ន្ធ</p>
+                    <div class="cursor-pointer z-50" onclick="closeLoginModal()">
+                        <i class="fa-solid fa-xmark text-gray-500 hover:text-red-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" class="space-y-6 mt-4">
+                    <input type="hidden" id="targetRole">
+                    
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">ឈ្មោះគណនី (Username)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3 top-3.5 text-gray-400"></i>
+                            <input class="w-full bg-gray-50 text-gray-700 border border-gray-200 rounded-xl py-3 pl-10 pr-4 leading-tight focus:outline-none focus:bg-white focus:border-orange-500 transition" id="username" type="text" placeholder="បញ្ចូលឈ្មោះ..." required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">លេខសម្ងាត់ (Password)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-3.5 text-gray-400"></i>
+                            <input class="w-full bg-gray-50 text-gray-700 border border-gray-200 rounded-xl py-3 pl-10 pr-4 leading-tight focus:outline-none focus:bg-white focus:border-orange-500 transition" id="password" type="password" placeholder="បញ្ចូលលេខសម្ងាត់..." required>
+                        </div>
+                    </div>
+
+                    <!-- Error Message -->
+                    <p id="errorMsg" class="text-red-500 text-xs italic hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i> ឈ្មោះគណនី ឬ លេខសម្ងាត់មិនត្រឹមត្រូវ!</p>
+
+                    <div class="pt-4">
+                        <button class="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transform active:scale-95 transition" type="submit">
+                            ចូលប្រព័ន្ធ
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-xs text-gray-400">ជំនួយសម្រាប់ Demo:<br>អនុគណ (admin / 123) | វត្ត (wat / 123)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('loginModal');
+        const modalContent = document.getElementById('modalContent');
+        const body = document.querySelector('body');
+        const title = document.getElementById('modalTitle');
+        const targetRoleInput = document.getElementById('targetRole');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorMsg = document.getElementById('errorMsg');
+
+        function openLoginModal(role) {
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            body.classList.add('modal-active');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+            
+            // Set dynamic title
+            if(role === 'admin') {
+                title.innerText = "ចូលសាលាអនុគណ";
+                title.className = "text-2xl font-bold font-moul text-orange-600";
+            } else {
+                title.innerText = "ចូលរដ្ឋបាលវត្ត";
+                title.className = "text-2xl font-bold font-moul text-green-600";
+            }
+            
+            targetRoleInput.value = role;
+            usernameInput.value = '';
+            passwordInput.value = '';
+            usernameInput.focus();
+            errorMsg.classList.add('hidden');
+        }
+
+        function closeLoginModal() {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            body.classList.remove('modal-active');
+            modalContent.classList.add('scale-95');
+            modalContent.classList.remove('scale-100');
+        }
+
+        function handleLogin() {
+            const role = targetRoleInput.value;
+            const user = usernameInput.value;
+            const pass = passwordInput.value;
+
+            // Simple Logic for Demo Authentication
+            let isAuthenticated = false;
+            let redirectUrl = '';
+
+            if (role === 'admin') {
+                if (user === 'admin' && pass === '123') {
+                    isAuthenticated = true;
+                    redirectUrl = 'admin_dashboard.html';
+                }
+            } else if (role === 'pagoda') {
+                if (user === 'wat' && pass === '123') {
+                    isAuthenticated = true;
+                    redirectUrl = 'pagoda_app.html';
+                }
+            }
+
+            if (isAuthenticated) {
+                // Show loading state (Optional)
+                const btn = document.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> កំពុងចូល...';
+                
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 500); // Small delay for effect
+            } else {
+                errorMsg.classList.remove('hidden');
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                // Shake animation
+                modalContent.classList.add('animate-pulse');
+                setTimeout(() => modalContent.classList.remove('animate-pulse'), 200);
+            }
+        }
+        
+        // Close modal on Escape key
+        document.onkeydown = function(evt) {
+            evt = evt || window.event;
+            if (evt.keyCode == 27) {
+                closeLoginModal();
+            }
+        };
+    </script>
+</body>
+</html>
